@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Edit Booking — MedCore HMS{% endblock %}
+
+{% block body %}
+<div class="d-flex align-items-center justify-content-center" style="min-height:calc(100vh - 128px);padding:2rem">
+  <div style="width:100%;max-width:540px">
+
+    <div class="page-header" style="border:none;padding-bottom:0.5rem">
+      <h1><i class="bi bi-pencil-square me-2" style="color:var(--warning)"></i>Edit Booking</h1>
+      <p>Update appointment details for <strong>{{ posts.name }}</strong></p>
+    </div>
+
+    <div class="glass-card mt-3">
+      <form action="{{ url_for('main.edit', pid=posts.pid) }}" method="post">
+
+        <div class="mb-3">
+          <label class="form-label"><i class="bi bi-person me-1"></i>Full Name</label>
+          <input type="text" class="form-control" name="name" value="{{ posts.name }}" required>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-6">
+            <label class="form-label">Gender</label>
+            <select class="form-select" name="gender" required>
+              <option value="Male"   {% if posts.gender=='Male'   %}selected{% endif %}>Male</option>
+              <option value="Female" {% if posts.gender=='Female' %}selected{% endif %}>Female</option>
+              <option value="Others" {% if posts.gender=='Others' %}selected{% endif %}>Others</option>
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="form-label"><i class="bi bi-phone me-1"></i>Phone</label>
+            <input type="number" class="form-control" name="number" value="{{ posts.number }}" required>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label"><i class="bi bi-activity me-1"></i>Disease / Symptoms</label>
+          <input type="text" class="form-control" name="disease" value="{{ posts.disease }}" required>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-6">
+            <label class="form-label">Slot</label>
+            <select class="form-select" name="slot" required>
+              <option value="morning"   {% if posts.slot=='morning'   %}selected{% endif %}>🌅 Morning</option>
+              <option value="afternoon" {% if posts.slot=='afternoon' %}selected{% endif %}>☀️ Afternoon</option>
+              <option value="evening"   {% if posts.slot=='evening'   %}selected{% endif %}>🌆 Evening</option>
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="form-label"><i class="bi bi-clock me-1"></i>Time</label>
+            <input type="time" class="form-control" name="time" value="{{ posts.time }}" required>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label"><i class="bi bi-calendar me-1"></i>Date</label>
+          <input type="date" class="form-control" name="date" value="{{ posts.date }}" required>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label"><i class="bi bi-building-cross me-1"></i>Department</label>
+          <input type="text" class="form-control" name="dept" value="{{ posts.dept }}" required>
+        </div>
+
+        <div class="d-flex gap-3">
+          <button type="submit" class="btn-primary-custom flex-grow-1" style="border-radius:10px;padding:12px;background:#f59e0b">
+            <i class="bi bi-floppy me-2"></i>Update Booking
+          </button>
+          <a href="{{ url_for('main.bookings') }}" class="btn-outline-custom" style="border-radius:10px;padding:12px;text-decoration:none">Cancel</a>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

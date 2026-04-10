@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Audit Log — MedCore HMS{% endblock %}
+
+{% block body %}
+<div class="container-fluid py-4 px-4">
+  <div class="page-header">
+    <h1><i class="bi bi-clock-history me-2" style="color:var(--accent)"></i>Audit Log</h1>
+    <p>Complete history of all booking actions across the system.</p>
+  </div>
+
+  <div class="glass-card p-0" style="overflow:hidden">
+    <div class="table-responsive">
+      <table class="custom-table">
+        <thead>
+          <tr><th>TID</th><th>PID</th><th>Patient Name</th><th>Email</th><th>Action</th><th>Timestamp</th></tr>
+        </thead>
+        <tbody>
+          {% for post in posts %}
+          <tr>
+            <td style="color:var(--muted)">#{{ post.tid }}</td>
+            <td>#{{ post.pid }}</td>
+            <td style="font-weight:600">{{ post.name }}</td>
+            <td style="color:var(--muted)">{{ post.email }}</td>
+            <td>
+              {% if 'Deleted' in post.action %}<span class="badge-pill badge-danger">🗑 {{ post.action }}</span>
+              {% elif 'Updated' in post.action %}<span class="badge-pill badge-warning">✏ {{ post.action }}</span>
+              {% else %}<span class="badge-pill badge-success">+ {{ post.action }}</span>{% endif %}
+            </td>
+            <td style="font-size:0.8rem;color:var(--muted)">{{ post.timestamp }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" style="text-align:center;padding:3rem;color:var(--muted)">
+            <i class="bi bi-journal-x" style="font-size:2rem;display:block;margin-bottom:8px;opacity:0.4"></i>
+            No audit entries yet
+          </td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

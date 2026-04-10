@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% block title %}Bookings — MedCore HMS{% endblock %}
+
+{% block body %}
+<div class="container-fluid py-4 px-4">
+
+  <div class="page-header d-flex align-items-center justify-content-between">
+    <div>
+      <h1><i class="bi bi-calendar-check me-2" style="color:var(--primary)"></i>
+        {% if is_doctor %}Patient Bookings{% else %}My Bookings{% endif %}
+      </h1>
+      <p>{{ active_bookings|length }} active · {{ history_bookings|length }} confirmed</p>
+    </div>
+    {% if not is_doctor %}
+    <a href="{{ url_for('main.patient') }}" class="btn-primary-custom" style="border-radius:10px">
+      <i class="bi bi-plus-lg me-1"></i> New Booking
+    </a>
+    {% endif %}
+  </div>
+
+  <!-- Active Bookings -->
+  <div class="section-label"><i class="bi bi-clock-history me-1"></i>Active Bookings</div>
+  <div class="glass-card mb-4 p-0" style="overflow:hidden">
+    <div class="table-responsive">
+      <table class="custom-table">
+        <thead>
+          <tr>
+            <th>Patient</th>
+            <th>Department</th>
+            <th>Date</th>
+            <th>Slot</th>
+            <th>Time</th>
+            <th>Disease</th>
+            <th>Phone</th>
+            {% if is_doctor %}<th>Status</th>{% endif %}
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if active_bookings %}
+            {% for post in active_bookings %}
+            <tr>
+              <td>
+                <div style="font-weight:600">{{ post.name }}</div>
+                <div style="font-size:0.78rem;color:var(--muted)">{{ post.gender }} · #{{ post.pid }}</div>
+              </td>
+              <td><span class="badge-pill badge-primary">{{ post.dept }}</span></td>
+              <td style="white-space:nowrap">{{ post.date }}</td>
+              <td>
+                {% if post.slot == 'morning' %}<span class="badge-pill badge-warning">🌅 Morning</span>
+                {% elif post.slot == 'afternoon' %}<span class="badge-pill badge-warning">☀️ Afternoon</span>
+                {% else %}<span class="badge-pill badge-muted">🌆 {{ post.slot }}</span>{% endif %}
+              </td>
+              <td>{{ post.time }}</td>
+              <td style="max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="{{ post.disease }}">{{ post.disease }}</td>
+              <td>{{ post.number }}</td>
+              {% if is_doctor %}
+              <td>
+                <form method="POST" style="display:inline">
+                  <input type="hidden" name="action" value="confirm">
+                  <input type="hidden" name="pid" value="{{ post.pid }}">
+                  <button class="action-btn action-btn-confirm"><i class="bi bi-check-circle me-1"></i>Confirm</button>
+                </form>
+              </td>
+              {% endif %}
+              <td style="white-space:nowrap">
+                <a href="{{ url_for('main.edit', pid=post.pid) }}" class="action-btn action-btn-edit"><i class="bi bi-pencil"></i></a>
+                <a href="{{ url_for('main.delete', pid=post.pid) }}" class="action-btn action-btn-delete ms-1"
+                   onclick="return confirm('Delete this booking?')"><i class="bi bi-trash3"></i></a>
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr><td colspan="10" style="text-align:center;padding:3rem;color:var(--muted)">
+              <i class="bi bi-calendar-x" style="font-size:2rem;display:block;margin-bottom:8px;opacity:0.4"></i>
+              No active bookings
+            </td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- History Toggle -->
+  <button class="action-btn action-btn-info mb-3" onclick="toggleHistory()" id="histBtn">
+    <i class="bi bi-clock-history me-1"></i> Show History ({{ history_bookings|length }})
+  </button>
+
+  <div id="historySection" style="display:none">
+    <div class="section-label"><i class="bi bi-check-circle me-1"></i>Confirmed History</div>
+    <div class="glass-card p-0" style="overflow:hidden">
+      <div class="table-responsive">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th>Patient</th><th>Department</th><th>Date</th><th>Slot</th>
+              <th>Time</th><th>Disease</th><th>Phone</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if history_bookings %}
+              {% for post in history_bookings %}
+              <tr>
+                <td>
+                  <div style="font-weight:600">{{ post.name }}</div>
+                  <div style="font-size:0.78rem;color:var(--muted)">#{{ post.pid }}</div>
+                </td>
+                <td><span class="badge-pill badge-primary">{{ post.dept }}</span></td>
+                <td>{{ post.date }}</td>
+                <td><span class="badge-pill badge-success">✔ {{ post.slot }}</span></td>
+                <td>{{ post.time }}</td>
+                <td>{{ post.disease }}</td>
+                <td>{{ post.number }}</td>
+                <td>
+                  <a href="{{ url_for('main.edit', pid=post.pid) }}" class="action-btn action-btn-edit"><i class="bi bi-pencil"></i></a>
+                </td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="8" style="text-align:center;padding:2rem;color:var(--muted)">No history yet</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% block js %}
+<script>
+  function toggleHistory() {
+    const s = document.getElementById('historySection');
+    const b = document.getElementById('histBtn');
+    const show = s.style.display === 'none';
+    s.style.display = show ? 'block' : 'none';
+    b.innerHTML = show
+      ? '<i class="bi bi-eye-slash me-1"></i> Hide History'
+      : '<i class="bi bi-clock-history me-1"></i> Show History ({{ history_bookings|length }})';
+  }
+</script>
+{% endblock %}
+{% endblock %}

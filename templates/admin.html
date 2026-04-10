@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% block title %}Admin Panel — MedCore HMS{% endblock %}
+
+{% block body %}
+<div class="container-fluid py-4 px-4">
+
+  <div class="page-header">
+    <h1><i class="bi bi-shield-lock me-2" style="color:var(--danger)"></i>Admin Panel</h1>
+    <p>Manage users, bookings, and audit logs across the entire system.</p>
+  </div>
+
+  <!-- Quick stats -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-purple">👥</div>
+        <div><div class="stat-num">{{ all_users|length }}</div><div class="stat-lbl">Total Users</div></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-cyan">📋</div>
+        <div><div class="stat-num">{{ all_bookings|length }}</div><div class="stat-lbl">Total Bookings</div></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-green">✔</div>
+        <div>
+          <div class="stat-num">{{ all_bookings|selectattr('is_confirmed')|list|length }}</div>
+          <div class="stat-lbl">Confirmed</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-orange">📜</div>
+        <div><div class="stat-num">{{ all_logs|length }}</div><div class="stat-lbl">Audit Entries</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Users -->
+  <div class="section-label"><i class="bi bi-people me-1"></i>Users</div>
+  <div class="glass-card p-0 mb-4" style="overflow:hidden">
+    <div class="table-responsive">
+      <table class="custom-table">
+        <thead>
+          <tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Active</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          {% for u in all_users %}
+          <tr>
+            <td style="color:var(--muted)">#{{ u.id }}</td>
+            <td style="font-weight:600">{{ u.username }}</td>
+            <td style="color:var(--muted)">{{ u.email }}</td>
+            <td>
+              {% if u.usertype == 'Admin' %}<span class="badge-pill badge-danger">🛡️ Admin</span>
+              {% elif u.usertype == 'Doctor' %}<span class="badge-pill badge-primary">👨‍⚕️ Doctor</span>
+              {% else %}<span class="badge-pill badge-muted">🧑 Patient</span>{% endif %}
+            </td>
+            <td>
+              {% if u.is_active %}<span class="badge-pill badge-success">Active</span>
+              {% else %}<span class="badge-pill badge-danger">Inactive</span>{% endif %}
+            </td>
+            <td>
+              {% if u.id != current_user.id %}
+              <form method="POST" action="{{ url_for('main.admin_delete_user', uid=u.id) }}" style="display:inline"
+                    onsubmit="return confirm('Delete user {{ u.username }} and all their data? This cannot be undone.')">
+                <button class="action-btn action-btn-delete"><i class="bi bi-person-x me-1"></i>Delete</button>
+              </form>
+              {% else %}
+              <span style="font-size:0.78rem;color:var(--muted)">You</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Bookings -->
+  <div class="section-label"><i class="bi bi-calendar-check me-1"></i>All Bookings</div>
+  <div class="glass-card p-0 mb-4" style="overflow:hidden">
+    <div class="table-responsive">
+      <table class="custom-table">
+        <thead>
+          <tr><th>PID</th><th>Patient</th><th>Department</th><th>Date</th><th>Slot</th><th>Confirmed</th><th>Toggle</th></tr>
+        </thead>
+        <tbody>
+          {% for b in all_bookings %}
+          <tr>
+            <td style="color:var(--muted)">#{{ b.pid }}</td>
+            <td style="font-weight:600">{{ b.name }}</td>
+            <td><span class="badge-pill badge-primary">{{ b.dept }}</span></td>
+            <td>{{ b.date }}</td>
+            <td>{% if b.slot=='morning' %}<span class="badge-pill badge-warning">🌅 Morning</span>
+                {% else %}<span class="badge-pill badge-muted">{{ b.slot }}</span>{% endif %}</td>
+            <td>{% if b.is_confirmed %}<span class="badge-pill badge-success">✔ Yes</span>
+                {% else %}<span class="badge-pill badge-muted">No</span>{% endif %}</td>
+            <td>
+              <form method="POST" action="{{ url_for('main.admin_toggle_confirm', pid=b.pid) }}" style="display:inline">
+                <button class="action-btn {% if b.is_confirmed %}action-btn-delete{% else %}action-btn-confirm{% endif %}">
+                  {% if b.is_confirmed %}<i class="bi bi-x-circle me-1"></i>Unconfirm
+                  {% else %}<i class="bi bi-check-circle me-1"></i>Confirm{% endif %}
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Audit Log -->
+  <div class="section-label"><i class="bi bi-clock-history me-1"></i>Audit Log</div>
+  <div class="glass-card p-0" style="overflow:hidden">
+    <div class="table-responsive">
+      <table class="custom-table">
+        <thead>
+          <tr><th>TID</th><th>PID</th><th>Name</th><th>Email</th><th>Action</th><th>Timestamp</th></tr>
+        </thead>
+        <tbody>
+          {% for log in all_logs %}
+          <tr>
+            <td style="color:var(--muted)">#{{ log.tid }}</td>
+            <td>#{{ log.pid }}</td>
+            <td style="font-weight:600">{{ log.name }}</td>
+            <td style="color:var(--muted)">{{ log.email }}</td>
+            <td>
+              {% if 'Deleted' in log.action %}<span class="badge-pill badge-danger">🗑 {{ log.action }}</span>
+              {% elif 'Updated' in log.action %}<span class="badge-pill badge-warning">✏ {{ log.action }}</span>
+              {% else %}<span class="badge-pill badge-success">+ {{ log.action }}</span>{% endif %}
+            </td>
+            <td style="color:var(--muted);font-size:0.8rem">{{ log.timestamp }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

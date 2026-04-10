@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Edit Patient BOOKING
+{% endblock title %}
+
+{% block body %}
+<style>
+    body {
+        background-color: #f8f9fa;
+    }
+    .form-wrapper {
+        margin-top: 40px;
+        margin-bottom: 40px;
+    }
+</style>
+
+<div class="container">
+    <div class="row form-wrapper">
+        <div class="col-md-3"></div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">Update Patient Info</h4>
+                </div>
+                <div class="card-body">
+                    <form action="{{ url_for('main.edit', pid=posts.pid) }}" method="post">
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" class="form-control" id="email" value="{{current_user.email}}" name="email" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="name">Full Name</label>
+                            <input type="text" class="form-control" id="name" name="name" value="{{posts.name}}" placeholder="Full Name" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="gender">Gender</label>
+                            <select class="form-control" id="gender" name="gender" required>
+                                <option selected>{{posts.gender}}</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Others">Others</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="slot">Slot</label>
+                            <select class="form-control" id="slot" name="slot" required>
+                                <option selected>{{posts.slot}}</option>
+                                <option value="morning">Morning</option>
+                                <option value="evening">Evening</option>
+                                <option value="night">Night</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="time">Time</label>
+                            <input type="time" class="form-control" value="{{posts.time}}" name="time" placeholder="Time" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="date">Date</label>
+                            <input type="date" class="form-control" value="{{posts.date}}" name="date" placeholder="date" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="disease">Disease</label>
+                            <input type="text" class="form-control" value="{{posts.disease}}" id="disease" name="disease" placeholder="Disease" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="dept">Doctor Department</label>
+                            <input type="text" class="form-control" value="{{posts.dept}}" id="dept" name="dept" placeholder="Doctor Dept" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="number">Phone Number</label>
+                            <input type="number" class="form-control" value="{{posts.number}}" id="number" name="number" placeholder="Phone Number" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-warning btn-block">Update Booking</button>
+                        <a href="{{ url_for('main.bookings') }}" class="btn btn-secondary btn-block mt-2">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3"></div>
+    </div>
+</div>
+
+
+{% endblock body %}

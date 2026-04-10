@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block title %}Doctor Dashboard — MedCore HMS{% endblock %}
+
+{% block body %}
+<div class="container-fluid py-4 px-4">
+
+  <!-- Header -->
+  <div class="page-header d-flex align-items-start justify-content-between">
+    <div>
+      <h1><i class="bi bi-speedometer2 me-2" style="color:var(--primary)"></i>Doctor Dashboard</h1>
+      <p>Welcome, <strong>Dr. {{ doctor.doctorname }}</strong> · Department: <span class="badge-pill badge-primary">{{ doctor.dept }}</span></p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('main.bookings') }}" class="action-btn action-btn-info"><i class="bi bi-list-check me-1"></i>All Bookings</a>
+      <a href="{{ url_for('main.analytics') }}" class="action-btn action-btn-confirm"><i class="bi bi-bar-chart me-1"></i>Analytics</a>
+    </div>
+  </div>
+
+  <!-- Stat Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-purple">🧑‍🤝‍🧑</div>
+        <div>
+          <div class="stat-num">{{ total_patients }}</div>
+          <div class="stat-lbl">Total Patients</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-green">📅</div>
+        <div>
+          <div class="stat-num">{{ today_patients }}</div>
+          <div class="stat-lbl">Today's Visits</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-orange">🌅</div>
+        <div>
+          <div class="stat-num">{{ morning_slots }}</div>
+          <div class="stat-lbl">Morning Slots</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-cyan">☀️</div>
+        <div>
+          <div class="stat-num">{{ afternoon_slots }}</div>
+          <div class="stat-lbl">Afternoon Slots</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Patients Table -->
+  <div class="section-label"><i class="bi bi-people me-1"></i>Department Patients</div>
+  <div class="glass-card p-0" style="overflow:hidden">
+    <div class="table-responsive">
+      <table class="custom-table">
+        <thead>
+          <tr>
+            <th>Patient</th>
+            <th>Gender</th>
+            <th>Slot</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Disease</th>
+            <th>Phone</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if patients %}
+            {% for p in patients %}
+            <tr>
+              <td style="font-weight:600">{{ p.name }}</td>
+              <td>{{ p.gender }}</td>
+              <td>
+                {% if p.slot == 'morning' %}<span class="badge-pill badge-warning">🌅 Morning</span>
+                {% else %}<span class="badge-pill badge-muted">{{ p.slot }}</span>{% endif %}
+              </td>
+              <td>{{ p.date }}</td>
+              <td>{{ p.time }}</td>
+              <td>{{ p.disease }}</td>
+              <td>{{ p.number }}</td>
+              <td>
+                {% if p.is_confirmed %}
+                  <span class="badge-pill badge-success"><i class="bi bi-check-circle"></i> Confirmed</span>
+                {% else %}
+                  <span class="badge-pill badge-warning">Pending</span>
+                {% endif %}
+              </td>
+              <td style="white-space:nowrap">
+                <a href="{{ url_for('main.edit', pid=p.pid) }}" class="action-btn action-btn-edit"><i class="bi bi-pencil"></i></a>
+                <a href="{{ url_for('main.delete', pid=p.pid) }}" class="action-btn action-btn-delete ms-1"
+                   onclick="return confirm('Delete?')"><i class="bi bi-trash3"></i></a>
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="9" style="text-align:center;padding:3rem;color:var(--muted)">
+                <i class="bi bi-people" style="font-size:2rem;display:block;margin-bottom:8px;opacity:0.3"></i>
+                No patients in your department yet
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

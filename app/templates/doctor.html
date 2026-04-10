@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Doctors
+{% endblock title %}
+
+{% block body %}
+
+<div class="container mt-5">
+
+<div class="row">
+    {% with messages=get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="col-md-12">
+        <div class="alert alert-{{category}} alert-dismissible fade show" role="alert">
+            {{message}}
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+</div>
+
+<!-- Current Doctor Info Section -->
+{% if current_doctor %}
+<div class="row mb-4">
+    <div class="col-md-3"></div>
+    <div class="col-md-6">
+        <div class="card border-success">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">📋 Your Current Profile</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Email:</strong></p>
+                        <p class="text-muted">{{ current_doctor.email }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Doctor Name:</strong></p>
+                        <p class="text-muted">{{ current_doctor.doctorname }}</p>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-md-12">
+                        <p><strong>Current Department:</strong></p>
+                        <h4 class="text-primary">{{ current_doctor.dept }}</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3"></div>
+</div>
+
+<!-- Change Department Section -->
+<div class="row mb-4">
+    <div class="col-md-3"></div>
+    <div class="col-md-6">
+        <div class="card border-info">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">🔄 Change Department</h5>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('main.doctors') }}" method="post">
+                    <input type="hidden" name="action" value="update_dept">
+                    <input type="hidden" name="email" value="{{ current_doctor.email }}">
+                    
+                    <div class="form-group">
+                        <label for="newDept">Select New Department</label>
+                        <select class="form-control" name="new_dept" id="newDept" required>
+                            <option value="">-- Select Department --</option>
+                            {% for dept in dept_list %}
+                            <option value="{{dept}}">{{dept}}</option>
+                            {% endfor %}
+                            <option value="other">Other (Enter manually)</option>
+                        </select>
+                    </div>
+                    
+                    <div id="otherDeptDiv" style="display:none;">
+                        <div class="form-group">
+                            <label for="otherDeptInput">Enter Department Name</label>
+                            <input type="text" class="form-control" id="otherDeptInput" placeholder="Department Name">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-info btn-block">Update Department</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3"></div>
+</div>
+
+{% endif %}
+
+<!-- Add New Doctor Section -->
+<div class="row">
+    <div class="col-md-3"></div>
+    <div class="col-md-6">
+        <div class="card border-primary">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">➕ Add New Doctor Profile</h5>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('main.doctors') }}" method="post">
+                    <input type="hidden" name="action" value="add_doctor">
+                    
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" class="form-control" name="email" value="{{current_user.email}}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="doctorname">Doctor Name</label>
+                        <input type="text" class="form-control" name="doctorname" placeholder="Enter Doctor Name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dept">Doctor Department</label>
+                        <select class="form-control deptSelect" name="dept" required onchange="handleDeptChange(this)">
+                            <option value="">-- Select Department --</option>
+                            {% for dept in dept_list %}
+                            <option value="{{dept}}">{{dept}}</option>
+                            {% endfor %}
+                            <option value="other">Other (Enter manually)</option>
+                        </select>
+                    </div>
+
+                    <div class="otherDeptDiv" style="display:none;">
+                        <div class="form-group">
+                            <label for="deptOther">Enter Department Name</label>
+                            <input type="text" class="form-control deptOtherInput" placeholder="Department Name">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">Add Doctor</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3"></div>
+</div>
+
+</div>
+
+<script>
+function handleDeptChange(select) {
+    const form = select.closest('form');
+    const otherDiv = form.querySelector('.otherDeptDiv');
+    const otherInput = form.querySelector('.deptOtherInput');
+    
+    if (select.value === 'other') {
+        otherDiv.style.display = 'block';
+    } else {
+        otherDiv.style.display = 'none';
+    }
+    
+    form.onsubmit = function(e) {
+        if (select.value === 'other') {
+            const deptValue = otherInput.value.trim();
+            if (!deptValue) {
+                e.preventDefault();
+                alert('Please enter a department name');
+                return false;
+            }
+            select.value = deptValue;
+        }
+    };
+}
+
+// Handle change department select
+document.addEventListener('DOMContentLoaded', function() {
+    const newDeptSelect = document.getElementById('newDept');
+    if (newDeptSelect) {
+        newDeptSelect.addEventListener('change', function() {
+            const otherDiv = document.getElementById('otherDeptDiv');
+            const otherInput = document.getElementById('otherDeptInput');
+            
+            if (this.value === 'other') {
+                otherDiv.style.display = 'block';
+            } else {
+                otherDiv.style.display = 'none';
+            }
+            
+            const form = this.closest('form');
+            form.onsubmit = function(e) {
+                if (newDeptSelect.value === 'other') {
+                    const deptValue = otherInput.value.trim();
+                    if (!deptValue) {
+                        e.preventDefault();
+                        alert('Please enter a department name');
+                        return false;
+                    }
+                    newDeptSelect.value = deptValue;
+                }
+            };
+        });
+    }
+});
+</script>
+
+{% endblock body %}

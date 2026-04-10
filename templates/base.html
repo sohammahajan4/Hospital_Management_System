@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Hospital Patient Database Management System — smart healthcare booking">
+  <title>{% block title %}MedCore HMS{% endblock %}</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <style>
+    :root {
+      --primary:       #6366f1;
+      --primary-dark:  #4f46e5;
+      --primary-glow:  rgba(99,102,241,0.35);
+      --accent:        #22d3ee;
+      --success:       #10b981;
+      --warning:       #f59e0b;
+      --danger:        #ef4444;
+      --bg:            #0f1117;
+      --surface:       #1a1d27;
+      --surface2:      #222535;
+      --border:        rgba(255,255,255,0.07);
+      --text:          #e2e8f0;
+      --muted:         #94a3b8;
+      --radius:        14px;
+      --radius-sm:     8px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 3px; }
+
+    /* ── Navbar ── */
+    .navbar {
+      background: rgba(15,17,23,0.9) !important;
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      height: 64px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    .navbar-brand {
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .nav-link {
+      color: var(--muted) !important;
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 0.4rem 0.85rem !important;
+      border-radius: var(--radius-sm);
+      transition: all 0.2s;
+    }
+    .nav-link:hover, .nav-link.active {
+      color: var(--text) !important;
+      background: var(--surface2);
+    }
+    .nav-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 50px;
+      transition: all 0.2s;
+    }
+    .nav-badge:hover { background: var(--primary-dark); text-decoration: none; }
+
+    /* ── Flash Messages ── */
+    .flash-container {
+      position: fixed;
+      top: 76px;
+      right: 1.5rem;
+      z-index: 1050;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 380px;
+      width: 100%;
+    }
+    .flash-alert {
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid transparent;
+      animation: slideIn 0.3s ease;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to   { transform: translateX(0);   opacity: 1; }
+    }
+    .flash-success { background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.3); color: #6ee7b7; }
+    .flash-danger  { background: rgba(239,68,68,0.15);  border-color: rgba(239,68,68,0.3);  color: #fca5a5; }
+    .flash-warning { background: rgba(245,158,11,0.15); border-color: rgba(245,158,11,0.3); color: #fcd34d; }
+    .flash-primary, .flash-info {
+                     background: rgba(99,102,241,0.15); border-color: rgba(99,102,241,0.3); color: #a5b4fc; }
+    .flash-close {
+      margin-left: auto;
+      cursor: pointer;
+      opacity: 0.6;
+      background: none;
+      border: none;
+      color: inherit;
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+    .flash-close:hover { opacity: 1; }
+
+    /* ── Cards ── */
+    .glass-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      transition: box-shadow 0.2s;
+    }
+    .glass-card:hover { box-shadow: 0 0 0 1px rgba(99,102,241,0.25), 0 8px 32px rgba(0,0,0,0.4); }
+
+    /* ── Buttons ── */
+    .btn-primary-custom {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 22px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-primary-custom:hover {
+      background: var(--primary-dark);
+      box-shadow: 0 0 20px var(--primary-glow);
+      transform: translateY(-1px);
+    }
+    .btn-outline-custom {
+      background: transparent;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+      border-radius: var(--radius-sm);
+      padding: 10px 22px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-outline-custom:hover { background: var(--primary); color: #fff; }
+
+    /* ── Forms ── */
+    .form-control, .form-select {
+      background: var(--surface2) !important;
+      border: 1px solid var(--border) !important;
+      color: var(--text) !important;
+      border-radius: var(--radius-sm) !important;
+      font-size: 0.9rem;
+      padding: 10px 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--primary) !important;
+      box-shadow: 0 0 0 3px var(--primary-glow) !important;
+      outline: none;
+    }
+    .form-control::placeholder { color: var(--muted); }
+    .form-label { color: var(--muted); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+    .form-select option { background: var(--surface); color: var(--text); }
+
+    /* ── Tables ── */
+    .custom-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.875rem; }
+    .custom-table thead th {
+      background: var(--surface2);
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .custom-table thead th:first-child { border-radius: var(--radius-sm) 0 0 0; }
+    .custom-table thead th:last-child  { border-radius: 0 var(--radius-sm) 0 0; }
+    .custom-table tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+    .custom-table tbody tr:hover { background: var(--surface2); }
+    .custom-table tbody td { padding: 13px 16px; color: var(--text); vertical-align: middle; }
+
+    /* ── Badges ── */
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 50px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .badge-success { background: rgba(16,185,129,0.15); color: #6ee7b7; }
+    .badge-danger  { background: rgba(239,68,68,0.15);  color: #fca5a5; }
+    .badge-warning { background: rgba(245,158,11,0.15); color: #fcd34d; }
+    .badge-primary { background: rgba(99,102,241,0.15); color: #a5b4fc; }
+    .badge-muted   { background: rgba(148,163,184,0.1); color: var(--muted); }
+
+    /* ── Stat cards ── */
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+      transition: all 0.2s;
+    }
+    .stat-card:hover { border-color: var(--primary); box-shadow: 0 0 24px var(--primary-glow); }
+    .stat-icon {
+      width: 52px; height: 52px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+    .stat-icon-purple { background: rgba(99,102,241,0.15); }
+    .stat-icon-cyan   { background: rgba(34,211,238,0.12); }
+    .stat-icon-green  { background: rgba(16,185,129,0.12); }
+    .stat-icon-orange { background: rgba(245,158,11,0.12); }
+    .stat-num  { font-size: 2rem; font-weight: 800; line-height: 1; }
+    .stat-lbl  { font-size: 0.8rem; color: var(--muted); font-weight: 500; margin-top: 3px; }
+
+    /* ── Page header ── */
+    .page-header {
+      padding: 2rem 0 1.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 2rem;
+    }
+    .page-header h1 { font-size: 1.6rem; font-weight: 800; }
+    .page-header p  { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+
+    /* ── Section label ── */
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    /* ── Action buttons in tables ── */
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+    .action-btn-edit    { background: rgba(245,158,11,0.15); color: #fcd34d; }
+    .action-btn-edit:hover    { background: rgba(245,158,11,0.3); color: #fcd34d; }
+    .action-btn-delete  { background: rgba(239,68,68,0.15);  color: #fca5a5; }
+    .action-btn-delete:hover  { background: rgba(239,68,68,0.3);  color: #fca5a5; }
+    .action-btn-confirm { background: rgba(16,185,129,0.15); color: #6ee7b7; }
+    .action-btn-confirm:hover { background: rgba(16,185,129,0.3); color: #6ee7b7; }
+    .action-btn-info    { background: rgba(99,102,241,0.15); color: #a5b4fc; }
+    .action-btn-info:hover    { background: rgba(99,102,241,0.3); color: #a5b4fc; }
+
+    /* ── Divider ── */
+    .divider { height: 1px; background: var(--border); margin: 1.5rem 0; }
+
+    /* ── Footer ── */
+    footer {
+      margin-top: auto;
+      padding: 1.5rem 2rem;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* ── Utility ── */
+    .text-gradient {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .surface2 { background: var(--surface2); }
+    .rounded-custom { border-radius: var(--radius); }
+    main { flex: 1; }
+  </style>
+
+  {% block css %}{% endblock %}
+</head>
+
+<body>
+
+<!-- ── Navbar ── -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="{{ url_for('main.index') }}">
+      <i class="bi bi-hospital"></i> MedCore HMS
+    </a>
+
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
+            data-bs-target="#navMain" style="color: var(--muted)">
+      <i class="bi bi-list" style="font-size:1.4rem"></i>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav ms-auto align-items-center gap-1">
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('main.index') }}"><i class="bi bi-house me-1"></i>Home</a>
+        </li>
+
+        {% if current_user.is_authenticated %}
+          {% if current_user.usertype == "Doctor" %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('main.doctor_dashboard') }}"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('main.bookings') }}"><i class="bi bi-calendar-check me-1"></i>Patients</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('main.analytics') }}"><i class="bi bi-bar-chart me-1"></i>Analytics</a></li>
+          {% elif current_user.usertype == "Admin" %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('main.admin_panel') }}"><i class="bi bi-shield-lock me-1"></i>Admin</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('main.bookings') }}"><i class="bi bi-calendar-check me-1"></i>Bookings</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('main.analytics') }}"><i class="bi bi-bar-chart me-1"></i>Analytics</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('main.details') }}"><i class="bi bi-clock-history me-1"></i>Audit</a></li>
+          {% else %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('main.patient') }}"><i class="bi bi-plus-circle me-1"></i>Book</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('main.bookings') }}"><i class="bi bi-journals me-1"></i>My Bookings</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('main.search') }}"><i class="bi bi-search me-1"></i>Find Doctor</a></li>
+          {% endif %}
+
+          <li class="nav-item ms-2">
+            <div class="dropdown">
+              <button class="nav-badge dropdown-toggle" data-bs-toggle="dropdown">
+                <i class="bi bi-person-circle"></i> {{ current_user.username }}
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end" style="background:var(--surface);border:1px solid var(--border)">
+                <li><span class="dropdown-item-text" style="color:var(--muted);font-size:0.75rem">{{ current_user.email }}</span></li>
+                <li><hr class="dropdown-divider" style="border-color:var(--border)"></li>
+                <li><a class="dropdown-item" href="{{ url_for('main.logout') }}" style="color:var(--danger)"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+              </ul>
+            </div>
+          </li>
+
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('main.login') }}">Login</a></li>
+          <li class="nav-item ms-2">
+            <a class="nav-badge" href="{{ url_for('main.signup') }}"><i class="bi bi-person-plus"></i> Sign Up</a>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Flash Messages ── -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-container" id="flashContainer">
+  {% for category, message in messages %}
+  <div class="flash-alert flash-{{ category }}">
+    {% if category == 'success' %}<i class="bi bi-check-circle-fill"></i>
+    {% elif category == 'danger'  %}<i class="bi bi-exclamation-circle-fill"></i>
+    {% elif category == 'warning' %}<i class="bi bi-exclamation-triangle-fill"></i>
+    {% else %}<i class="bi bi-info-circle-fill"></i>{% endif %}
+    {{ message }}
+    <button class="flash-close" onclick="this.parentElement.remove()">×</button>
+  </div>
+  {% endfor %}
+</div>
+<script>setTimeout(()=>{const c=document.getElementById('flashContainer');if(c)c.innerHTML='';},5000)</script>
+{% endif %}
+{% endwith %}
+
+<!-- ── Main ── -->
+<main>
+  {% block body %}{% endblock %}
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ── Footer ── -->
+<footer>
+  <span>© 2025 <strong>MedCore HMS</strong> — Hospital Management System</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+{% block js %}{% endblock %}
+</body>
+</html>

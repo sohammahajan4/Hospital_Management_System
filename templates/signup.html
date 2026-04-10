@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Sign Up — MedCore HMS{% endblock %}
+
+{% block body %}
+<div class="d-flex align-items-center justify-content-center" style="min-height:calc(100vh - 128px);padding:2rem;">
+  <div style="width:100%;max-width:440px">
+
+    <div class="text-center mb-4">
+      <div style="width:56px;height:56px;background:rgba(34,211,238,0.1);border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-size:1.6rem;margin-bottom:1rem">✨</div>
+      <h1 class="text-gradient" style="font-size:1.6rem;font-weight:800">Create account</h1>
+      <p style="color:var(--muted);font-size:0.875rem;margin-top:4px">Join MedCore HMS today</p>
+    </div>
+
+    <div class="glass-card">
+      <form action="{{ url_for('main.signup') }}" method="POST">
+        <div class="mb-3">
+          <label class="form-label"><i class="bi bi-person me-1"></i>Full Name</label>
+          <input type="text" class="form-control" id="username" name="username" placeholder="Dr. Jane Doe" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label"><i class="bi bi-tag me-1"></i>Role</label>
+          <select class="form-select" id="usertype" name="usertype" required>
+            <option value="" disabled selected>Choose your role</option>
+            <option value="Patient">🧑‍💼 Patient</option>
+            <option value="Doctor">👨‍⚕️ Doctor</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label"><i class="bi bi-envelope me-1"></i>Email Address</label>
+          <input type="email" class="form-control" id="email" name="email" placeholder="you@example.com" required>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label"><i class="bi bi-lock me-1"></i>Password</label>
+          <input type="password" class="form-control" id="password" name="password" placeholder="••••••••" required>
+        </div>
+
+        <button type="submit" class="btn-primary-custom w-100" style="border-radius:10px;padding:12px">
+          <i class="bi bi-person-plus me-2"></i>Create Account
+        </button>
+      </form>
+
+      <div class="divider"></div>
+      <p class="text-center" style="font-size:0.875rem;color:var(--muted)">
+        Already have an account? <a href="{{ url_for('main.login') }}" style="color:var(--primary);font-weight:600">Sign in</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

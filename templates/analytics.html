@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}Analytics — MedCore HMS{% endblock %}
+
+{% block body %}
+<div class="container-fluid py-4 px-4">
+
+  <div class="page-header d-flex align-items-start justify-content-between">
+    <div>
+      <h1><i class="bi bi-bar-chart-line me-2" style="color:var(--primary)"></i>Analytics</h1>
+      <p>Booking insights for {% if current_user.usertype == 'Admin' %}all departments{% else %}your department{% endif %}</p>
+    </div>
+    <div style="display:flex;gap:18px">
+      <div style="text-align:center">
+        <div style="font-size:1.7rem;font-weight:900;color:var(--primary)">{{ total_bookings }}</div>
+        <div style="font-size:0.75rem;color:var(--muted)">Total</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:1.7rem;font-weight:900;color:var(--success)">{{ total_confirmed }}</div>
+        <div style="font-size:0.75rem;color:var(--muted)">Confirmed</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:1.7rem;font-weight:900;color:var(--warning)">{{ total_bookings - total_confirmed }}</div>
+        <div style="font-size:0.75rem;color:var(--muted)">Pending</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- Bar: Bookings per Department -->
+    <div class="col-12 col-xl-7">
+      <div class="glass-card h-100">
+        <div class="section-label mb-3"><i class="bi bi-bar-chart me-1"></i>Bookings per Department</div>
+        <canvas id="deptChart" height="220"></canvas>
+      </div>
+    </div>
+
+    <!-- Pie: Slot Distribution -->
+    <div class="col-12 col-xl-5">
+      <div class="glass-card h-100 d-flex flex-column">
+        <div class="section-label mb-3"><i class="bi bi-pie-chart me-1"></i>Slot Distribution</div>
+        <div class="flex-grow-1 d-flex align-items-center justify-content-center">
+          <canvas id="slotChart" style="max-height:220px"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Line: Bookings over time -->
+    <div class="col-12">
+      <div class="glass-card">
+        <div class="section-label mb-3"><i class="bi bi-graph-up me-1"></i>Bookings Over Time</div>
+        <canvas id="dateChart" height="100"></canvas>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+  Chart.defaults.color = '#94a3b8';
+  Chart.defaults.borderColor = 'rgba(255,255,255,0.07)';
+
+  const deptLabels = {{ dept_counts.keys()  | list | tojson }};
+  const deptValues = {{ dept_counts.values() | list | tojson }};
+  const slotValues = [ {{ slot_counts.morning }}, {{ slot_counts.afternoon }}, {{ slot_counts.other }} ];
+  const dateLabels = {{ date_counts.keys()  | list | tojson }};
+  const dateValues = {{ date_counts.values() | list | tojson }};
+
+  // Bar
+  new Chart(document.getElementById('deptChart'), {
+    type: 'bar',
+    data: {
+      labels: deptLabels,
+      datasets: [{ label: 'Bookings', data: deptValues,
+        backgroundColor: 'rgba(99,102,241,0.6)',
+        borderColor: '#6366f1', borderWidth: 1.5,
+        borderRadius: 6, borderSkipped: false }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+    }
+  });
+
+  // Pie
+  new Chart(document.getElementById('slotChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Morning', 'Afternoon', 'Other'],
+      datasets: [{ data: slotValues,
+        backgroundColor: ['rgba(99,102,241,0.8)','rgba(34,211,238,0.8)','rgba(148,163,184,0.4)'],
+        borderColor: '#1a1d27', borderWidth: 3, hoverOffset: 8 }]
+    },
+    options: {
+      responsive: true,
+      cutout: '65%',
+      plugins: { legend: { position: 'bottom', labels: { padding: 14 } } }
+    }
+  });
+
+  // Line
+  new Chart(document.getElementById('dateChart'), {
+    type: 'line',
+    data: {
+      labels: dateLabels,
+      datasets: [{
+        label: 'Bookings', data: dateValues,
+        fill: true, tension: 0.4,
+        borderColor: '#6366f1',
+        backgroundColor: 'rgba(99,102,241,0.08)',
+        pointBackgroundColor: '#6366f1', pointRadius: 5, pointHoverRadius: 7
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+    }
+  });
+</script>
+{% endblock %}

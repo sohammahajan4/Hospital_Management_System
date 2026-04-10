@@ -1,0 +1,400 @@
+{% extends 'base.html' %}
+
+{% block title %}
+HOME - Patient Database Management System
+{% endblock title %}
+
+{% block css %}
+<style>
+  .hero-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 100px 0;
+    text-align: center;
+    margin-bottom: 50px;
+  }
+
+  .hero-section h1 {
+    font-size: 3.5rem;
+    font-weight: bold;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+  }
+
+  .hero-section p {
+    font-size: 1.3rem;
+    margin-bottom: 30px;
+    opacity: 0.95;
+  }
+
+  .hero-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-hero {
+    padding: 12px 35px;
+    font-size: 1.1rem;
+    border-radius: 50px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    border: none;
+  }
+
+  .btn-hero-primary {
+    background: white;
+    color: #667eea;
+  }
+
+  .btn-hero-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    color: #667eea;
+  }
+
+  .btn-hero-secondary {
+    background: rgba(255,255,255,0.2);
+    color: white;
+    border: 2px solid white;
+  }
+
+  .btn-hero-secondary:hover {
+    background: white;
+    color: #667eea;
+    transform: translateY(-3px);
+  }
+
+  .features-section {
+    padding: 60px 0;
+    background: #f8f9fa;
+  }
+
+  .section-title {
+    text-align: center;
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 50px;
+    color: #333;
+  }
+
+  .feature-card {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    margin-bottom: 30px;
+  }
+
+  .feature-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+  }
+
+  .feature-icon {
+    font-size: 3rem;
+    margin-bottom: 20px;
+    color: #667eea;
+  }
+
+  .feature-card h4 {
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+    color: #333;
+  }
+
+  .feature-card p {
+    color: #666;
+    line-height: 1.6;
+  }
+
+  .stats-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 60px 0;
+    margin: 50px 0;
+  }
+
+  .stat-card {
+    text-align: center;
+    padding: 30px;
+  }
+
+  .stat-number {
+    font-size: 3rem;
+    font-weight: bold;
+    margin-bottom: 10px;
+  }
+
+  .stat-label {
+    font-size: 1.2rem;
+    opacity: 0.9;
+  }
+
+  .about-section {
+    padding: 60px 0;
+  }
+
+  .about-content {
+    background: white;
+    padding: 40px;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    line-height: 1.8;
+  }
+
+  .about-content h3 {
+    color: #667eea;
+    font-size: 1.8rem;
+    margin-bottom: 20px;
+  }
+
+  .about-content p {
+    color: #555;
+    font-size: 1.1rem;
+    margin-bottom: 15px;
+  }
+
+  .carousel-container {
+    margin-top: 50px;
+  }
+
+  .carousel-item img {
+    height: 400px;
+    object-fit: cover;
+    border-radius: 10px;
+  }
+
+  .cta-section {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    padding: 60px 0;
+    text-align: center;
+    margin-top: 50px;
+    border-radius: 10px;
+  }
+
+  .cta-section h2 {
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+  }
+
+  .cta-section p {
+    font-size: 1.2rem;
+    margin-bottom: 30px;
+  }
+</style>
+{% endblock css %}
+
+{% block body %}
+
+{% with messages=get_flashed_messages(with_categories=true) %}
+{% if messages %}
+{% for category, message in messages %}
+
+<div class="alert alert-{{category}} alert-dismissible fade show" role="alert">
+    {{message}}
+
+  <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+    <span aria-hidden="true">&times;</span>
+  </button>
+</div>
+
+  {% endfor %}
+  {% endif %}
+  {% endwith %}
+
+<!-- Hero Section -->
+<div class="hero-section">
+  <div class="container">
+    <h1>🏥 Patient Database Management System</h1>
+    <p>Streamline patient records, appointments, and healthcare management with ease</p>
+    <div class="hero-buttons">
+      {% if current_user.is_authenticated %}
+        {% if current_user.usertype == 'Doctor' %}
+          <a href="{{ url_for('main.bookings') }}" class="btn btn-hero btn-hero-primary">View Bookings</a>
+        {% elif current_user.usertype == 'Patient' %}
+          <a href="{{ url_for('main.patient') }}" class="btn btn-hero btn-hero-secondary">Patient Portal</a>
+        {% endif %}
+      {% else %}
+        <a href="{{ url_for('main.login') }}" class="btn btn-hero btn-hero-primary">Login</a>
+        <a href="{{ url_for('main.signup') }}" class="btn btn-hero btn-hero-secondary">Sign Up</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Features Section -->
+<div class="features-section">
+  <div class="container">
+    <h2 class="section-title">✨ Key Features</h2>
+    <div class="row">
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon">📋</div>
+          <h4>Easy Booking</h4>
+          <p>Schedule appointments seamlessly with our intuitive booking system. Patients can check availability and book slots that suit them best.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon">👨‍⚕️</div>
+          <h4>Doctor Dashboard</h4>
+          <p>Doctors can manage their patient queue, view appointment details, and maintain organized schedules for better healthcare delivery.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon">📊</div>
+          <h4>Complete Records</h4>
+          <p>Maintain comprehensive patient profiles including medical history, contact details, disease information, and appointment records.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon">🔒</div>
+          <h4>Secure Data</h4>
+          <p>All patient information is stored securely with user authentication to ensure privacy and confidentiality of medical records.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon">📱</div>
+          <h4>User Friendly</h4>
+          <p>Designed with simplicity in mind - easy navigation and intuitive interface for both patients and healthcare professionals.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon">⏱️</div>
+          <h4>Efficient Management</h4>
+          <p>Save time and reduce paperwork by managing all appointments and patient information in one centralized digital system.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Stats Section -->
+<div class="stats-section">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-3">
+        <div class="stat-card">
+          <div class="stat-number">{{ total_patients }}</div>
+          <div class="stat-label">Patients Managed</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card">
+          <div class="stat-number">{{ total_doctors }}</div>
+          <div class="stat-label">Doctors</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card">
+          <div class="stat-number">{{ total_departments }}</div>
+          <div class="stat-label">Departments</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card">
+          <div class="stat-number">{{ completed_appointments }}</div>
+          <div class="stat-label">Appointments Completed</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- About Section -->
+<div class="about-section">
+  <div class="container">
+    <h2 class="section-title">📖 About PDBMS</h2>
+    <div class="about-content">
+      <h3>Patient Database Management System (PDBMS)</h3>
+      <p>
+        The Patient Database Management System is a comprehensive web-based solution designed to streamline healthcare operations 
+        and improve patient care delivery. This system was developed as a collaborative project to address the need for efficient 
+        patient record management in modern healthcare facilities.
+      </p>
+      <p>
+        <strong>Key Objectives:</strong>
+      </p>
+      <ul>
+        <li>Centralize all patient information and appointment records in one secure location</li>
+        <li>Enable seamless communication between patients and healthcare providers</li>
+        <li>Reduce administrative burden through automated scheduling and record management</li>
+        <li>Provide doctors with comprehensive patient profiles for better decision-making</li>
+        <li>Maintain data privacy and security with role-based access control</li>
+      </ul>
+      <p>
+        <strong>Technology Stack:</strong> HTML, CSS, JavaScript, Python (Flask), MySQL Database, and Bootstrap Framework
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Carousel Section -->
+<div class="container carousel-container">
+  <h2 class="section-title">🖼️ Gallery</h2>
+  <div id="carouselExampleCaptions" class="carousel slide" data-ride="carousel">
+    <ol class="carousel-indicators">
+      <li data-target="#carouselExampleCaptions" data-slide-to="0" class="active"></li>
+      <li data-target="#carouselExampleCaptions" data-slide-to="1"></li>
+      <li data-target="#carouselExampleCaptions" data-slide-to="2"></li>
+    </ol>
+    <div class="carousel-inner">
+      <div class="carousel-item active">
+        <img src="{{ url_for('static', filename='bg1.jpg') }}" class="d-block w-100" alt="Healthcare Background">
+        <div class="carousel-caption d-none d-md-block">
+          <h5 style="background: rgba(0,0,0,0.5); padding: 10px; border-radius: 5px;">Modern Healthcare Solutions</h5>
+        </div>
+      </div>
+      <div class="carousel-item">
+        <img src="{{ url_for('static', filename='d2.jpg') }}" class="d-block w-100" alt="Doctor Image">
+        <div class="carousel-caption d-none d-md-block">
+          <h5 style="background: rgba(0,0,0,0.5); padding: 10px; border-radius: 5px;">Professional Medical Team</h5>
+        </div>
+      </div>
+      <div class="carousel-item">
+        <img src="{{ url_for('static', filename='d3.jpg') }}" class="d-block w-100" alt="Healthcare Technology">
+        <div class="carousel-caption d-none d-md-block">
+          <h5 style="background: rgba(0,0,0,0.5); padding: 10px; border-radius: 5px;">Advanced Medical Technology</h5>
+        </div>
+      </div>
+    </div>
+    <a class="carousel-control-prev" href="#carouselExampleCaptions" role="button" data-slide="prev">
+      <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+      <span class="sr-only">Previous</span>
+    </a>
+    <a class="carousel-control-next" href="#carouselExampleCaptions" role="button" data-slide="next">
+      <span class="carousel-control-next-icon" aria-hidden="true"></span>
+      <span class="sr-only">Next</span>
+    </a>
+  </div>
+</div>
+
+<!-- CTA Section -->
+<div class="container cta-section">
+  <h2>Ready to Get Started?</h2>
+  <p>Join thousands of healthcare providers using PDBMS to manage patient care efficiently</p>
+  {% if current_user.is_authenticated %}
+    {% if current_user.usertype == 'Doctor' %}
+      <a href="{{ url_for('main.bookings') }}" class="btn btn-light btn-lg" style="margin: 10px;">View Bookings</a>
+    {% elif current_user.usertype == 'Patient' %}
+      <a href="{{ url_for('main.patient') }}" class="btn btn-light btn-lg" style="margin: 10px;">Go to Patient Portal</a>
+    {% endif %}
+  {% else %}
+    <a href="{{ url_for('main.signup') }}" class="btn btn-light btn-lg" style="margin: 10px;">Sign Up Now</a>
+    <a href="{{ url_for('main.login') }}" class="btn btn-outline-light btn-lg" style="margin: 10px; border: 2px solid white;">Login</a>
+  {% endif %}
+</div>
+
+{% endblock body %}
